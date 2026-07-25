@@ -29,21 +29,34 @@
     --shadow: 0 8px 32px rgba(30,30,45,0.10);
     --glass-blur: blur(20px) saturate(180%);
   }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
-    background:
-      radial-gradient(circle at 15% 10%, rgba(108,93,211,0.35), transparent 45%),
-      radial-gradient(circle at 85% 15%, rgba(0,196,140,0.30), transparent 45%),
-      radial-gradient(circle at 20% 85%, rgba(255,107,107,0.28), transparent 45%),
-      radial-gradient(circle at 90% 80%, rgba(255,159,67,0.28), transparent 45%),
-      var(--bg);
-    background-attachment:fixed;
+    background:var(--bg);
     color:var(--text);
     font-family:'Inter',sans-serif;
     min-height:100vh;
     -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
   }
+  .bg-orbs{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;}
+  .bg-orbs .orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.32;will-change:transform;transition:opacity .4s ease;}
+  body.dark .bg-orbs .orb{opacity:.5;}
+  .bg-orbs .o1{width:440px;height:440px;left:-12%;top:-14%;background:var(--purple);animation:orbFloat1 22s ease-in-out infinite;}
+  .bg-orbs .o2{width:380px;height:380px;right:-14%;top:2%;background:var(--green);animation:orbFloat2 26s ease-in-out infinite;}
+  .bg-orbs .o3{width:360px;height:360px;left:2%;bottom:-18%;background:var(--red);animation:orbFloat3 25s ease-in-out infinite;}
+  .bg-orbs .o4{width:320px;height:320px;right:-6%;bottom:-14%;background:var(--orange);animation:orbFloat2 30s ease-in-out infinite reverse;}
+  @keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,30px) scale(1.08);}}
+  @keyframes orbFloat2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-35px,25px) scale(0.94);}}
+  @keyframes orbFloat3{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(25px,-32px) scale(1.06);}}
   .wrap{max-width:640px;margin:0 auto;padding:20px 16px 110px;padding-bottom:calc(110px + env(safe-area-inset-bottom));}
 
   header{
@@ -59,8 +72,9 @@
     display:flex;align-items:center;justify-content:center;font-size:20px;
     box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.4);
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
-    cursor:pointer;padding:0;color:#fff;
+    cursor:pointer;padding:0;color:#fff;flex-shrink:0;
   }
+  .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
 
   body, .total-card, .net-card, .entry, .search, .tab, .modal, .avatar-icon, #addBtn{
     transition:background .3s ease, background-color .3s ease, color .3s ease, border-color .3s ease;
@@ -77,15 +91,6 @@
     --green-soft:rgba(0,196,140,0.22);
     --orange-soft:rgba(255,159,67,0.22);
     --shadow: 0 8px 32px rgba(0,0,0,0.35);
-  }
-  body.dark{
-    background:
-      radial-gradient(circle at 15% 10%, rgba(108,93,211,0.30), transparent 45%),
-      radial-gradient(circle at 85% 15%, rgba(0,196,140,0.22), transparent 45%),
-      radial-gradient(circle at 20% 85%, rgba(255,107,107,0.20), transparent 45%),
-      radial-gradient(circle at 90% 80%, rgba(255,159,67,0.20), transparent 45%),
-      var(--bg);
-    background-attachment:fixed;
   }
   body.dark .field input,
   body.dark .field textarea,
@@ -124,7 +129,7 @@
   }
   .total-card .amount{
     font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:#fff;
-    margin-top:4px;position:relative;z-index:1;letter-spacing:-0.2px;
+    margin-top:4px;position:relative;z-index:1;letter-spacing:-0.2px;font-variant-numeric:tabular-nums;
   }
   .total-card .count{
     font-size:11px;color:rgba(255,255,255,0.8);font-weight:600;margin-top:6px;
@@ -136,15 +141,30 @@
     display:flex;align-items:center;justify-content:space-between;
     border:1px solid var(--border);
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    position:relative;overflow:hidden;
   }
-  .net-card .left{display:flex;align-items:center;gap:10px;}
-  .net-card .badge-mini{
-    width:30px;height:30px;border-radius:9px;background:rgba(108,93,211,0.18);
-    display:flex;align-items:center;justify-content:center;font-size:15px;
-    color:var(--purple);
+  .net-card::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 100% 0%, rgba(255,255,255,0.10), transparent 55%);
   }
-  .net-card .label{font-size:12px;color:var(--purple);font-weight:700;}
-  .net-card .amount{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px;color:var(--purple);}
+  .net-card .left{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+  .ring-wrap{width:46px;height:46px;flex-shrink:0;position:relative;}
+  .ring-svg{width:46px;height:46px;transform:rotate(-90deg);}
+  .ring-track{fill:none;stroke:var(--purple-soft);stroke-width:4;}
+  .ring-progress{
+    fill:none;stroke:var(--purple);stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:113.1; stroke-dashoffset:113.1;
+    transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1), stroke .5s ease;
+  }
+  .ring-wrap .ring-icon{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--purple);
+  }
+  .ring-wrap .ring-icon .icon-svg{width:16px;height:16px;}
+  .net-card .label{font-size:12px;color:var(--purple);font-weight:700;position:relative;z-index:1;}
+  .net-card .amount{
+    font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:var(--purple);
+    font-variant-numeric:tabular-nums;position:relative;z-index:1;
+  }
 
   .search{
     width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);
@@ -157,7 +177,6 @@
   .icon-svg{width:20px;height:20px;display:block;}
   .avatar-icon .icon-svg{width:20px;height:20px;}
   .badge .icon-svg{width:18px;height:18px;}
-  .badge-mini .icon-svg{width:15px;height:15px;}
   #addBtn .icon-svg{width:24px;height:24px;}
   .search-icon .icon-svg{width:17px;height:17px;color:var(--muted);}
   .empty .icon-svg{width:44px;height:44px;color:var(--muted);margin:0 auto 12px;}
@@ -173,15 +192,32 @@
 
   .entry-actions button{display:flex;align-items:center;gap:5px;}
 
-  .toolbar{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px;}
+  .toolbar{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px;position:relative;}
   .toolbar::-webkit-scrollbar{display:none;}
+  .tab-indicator{
+    position:absolute;top:0;left:0;height:34px;border-radius:20px;
+    background:linear-gradient(135deg,var(--purple),#8B7CF0);
+    box-shadow:0 6px 16px rgba(108,93,211,0.35);
+    transition:transform .32s cubic-bezier(.34,1.2,.4,1), width .32s cubic-bezier(.34,1.2,.4,1);
+    z-index:0;pointer-events:none;
+  }
   .tab{
     background:var(--card);border:1px solid var(--border);color:var(--muted);
     padding:8px 15px;border-radius:20px;font-size:12.5px;cursor:pointer;font-weight:600;
-    font-family:'Inter',sans-serif;white-space:nowrap;transition:all .15s ease;
+    font-family:'Inter',sans-serif;white-space:nowrap;transition:color .2s ease, border-color .2s ease;
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    position:relative;z-index:1;
   }
-  .tab.active{background:var(--purple);border-color:var(--purple);color:#fff;}
+  .tab.active{background:transparent;border-color:transparent;color:#fff;}
+
+  .reveal{
+    opacity:0;
+    animation:revealUp .6s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes revealUp{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
 
   .section-label{
     font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;color:var(--text);
@@ -190,16 +226,50 @@
 
   #addBtn{
     position:fixed;bottom:22px;right:22px;width:58px;height:58px;border-radius:18px;
-    background:rgba(108,93,211,0.85);color:#fff;border:1px solid rgba(255,255,255,0.4);font-size:28px;font-weight:600;
+    background:linear-gradient(135deg,var(--purple),#8B7CF0);color:#fff;border:1px solid rgba(255,255,255,0.4);font-size:28px;font-weight:600;
     box-shadow:0 8px 24px rgba(108,93,211,0.45);cursor:pointer;z-index:50;
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
-    display:flex;align-items:center;justify-content:center;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    animation:fabPulse 2.6s ease-in-out infinite;
   }
+  #addBtn .icon-svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+  #addBtn.open .icon-svg{transform:rotate(45deg);}
+  @keyframes fabPulse{
+    0%,100%{box-shadow:0 8px 24px rgba(108,93,211,0.45), 0 0 0 0 rgba(108,93,211,0.35);}
+    50%{box-shadow:0 8px 24px rgba(108,93,211,0.45), 0 0 0 10px rgba(108,93,211,0);}
+  }
+  .ripple{
+    position:absolute;border-radius:50%;background:rgba(255,255,255,0.55);
+    transform:scale(0);animation:rippleOut .55s ease-out forwards;pointer-events:none;
+  }
+  @keyframes rippleOut{ to{ transform:scale(2.6); opacity:0; } }
 
   .entry{
     background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;
     box-shadow:var(--shadow);position:relative;border:1px solid var(--border);
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    animation:entryIn .5s cubic-bezier(.16,1,.3,1) backwards;
+    animation-delay:calc(var(--i,0) * 45ms);
+  }
+  @keyframes entryIn{
+    from{opacity:0;transform:translateY(14px) scale(.98);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  .entry.celebrate{animation:celebrateBounce .6s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes celebrateBounce{
+    0%{transform:scale(1);}
+    35%{transform:scale(1.035);box-shadow:0 0 0 6px var(--green-soft);}
+    65%{transform:scale(0.985);}
+    100%{transform:scale(1);box-shadow:var(--shadow);}
+  }
+  .confetti-piece{
+    position:fixed;top:0;left:0;width:8px;height:8px;border-radius:2px;
+    pointer-events:none;z-index:300;
+    animation:confettiFall .9s ease-out forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform:translate(0,0) rotate(0deg);opacity:1;}
+    100%{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:0;}
   }
   .entry.lunas{opacity:0.6;}
   .entry-top{display:flex;gap:12px;align-items:flex-start;}
@@ -237,19 +307,32 @@
 
   .empty{text-align:center;padding:60px 20px;color:var(--muted);}
   .empty .icon{font-size:40px;margin-bottom:10px;}
+  .empty .icon-svg{animation:emptyFloat 3s ease-in-out infinite;}
+  @keyframes emptyFloat{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
 
   /* modal */
   .overlay{
-    position:fixed;inset:0;background:rgba(20,20,30,0.45);display:none;align-items:flex-end;
+    position:fixed;inset:0;background:rgba(15,15,22,0.5);display:flex;align-items:flex-end;
     justify-content:center;z-index:100;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .28s ease, visibility 0s linear .28s;
   }
-  .overlay.show{display:flex;}
+  .overlay.show{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity .28s ease;
+  }
   .modal{
     background:var(--card);width:100%;max-width:640px;border-radius:24px 24px 0 0;
     padding:22px 18px 26px;max-height:90vh;overflow-y:auto;
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
     border-top:1px solid var(--border);
+    transform:translateY(28px) scale(0.98);opacity:0;
+    transition:transform .34s cubic-bezier(.2,.9,.25,1), opacity .28s ease;
   }
+  .overlay.show .modal{transform:translateY(0) scale(1);opacity:1;}
   .modal h2{font-family:'Plus Jakarta Sans',sans-serif;margin:0 0 18px;font-size:19px;color:var(--text);}
   .field{margin-bottom:14px;}
   .field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;}
@@ -313,50 +396,75 @@
 
   /* Sentuhan aksesibilitas & interaksi untuk desktop (mouse) */
   @media (hover:hover){
-    .tab:hover{border-color:var(--purple);color:var(--purple);}
+    .tab:hover{color:var(--purple);}
+    .tab.active:hover{color:#fff;}
     .entry-actions button:hover{filter:brightness(0.96);}
     #addBtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(108,93,211,0.55);}
     .avatar-icon:hover{filter:brightness(1.08);}
+    .entry:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(30,30,45,0.14);}
   }
   #addBtn{transition:transform .15s ease, box-shadow .15s ease, background .3s ease;}
+  .avatar-icon:active, #addBtn:active, .tab:active, .entry-actions button:active,
+  .modal-actions button:active, .seg button:active{
+    transform:scale(0.94);
+  }
+  .avatar-icon, .entry-actions button, .modal-actions button, .seg button{
+    transition:transform .12s ease, background .3s ease, background-color .3s ease, color .3s ease, border-color .3s ease, filter .15s ease;
+  }
+  .entry{ transition:transform .2s ease, box-shadow .2s ease, background .3s ease, border-color .3s ease, opacity .3s ease; }
 
   /* Lock screen */
   #lockOverlay{
     z-index:200;align-items:center;padding:20px;overflow:hidden;
-    backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);
-    background:rgba(15,15,25,0.55);
+    background:linear-gradient(120deg,#6C5DD3,#00C48C,#FF6B6B,#FF9F43,#6C5DD3);
+    background-size:300% 300%;
+    animation:lockGradient 16s ease infinite;
   }
-  #lockOverlay .modal{max-width:360px;margin:auto;text-align:center;border-radius:24px;position:relative;z-index:2;}
-  #lockOverlay .field{text-align:left;}
-
-  #moneyRain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
-  #moneyRain span{
-    position:absolute;top:0;left:0;opacity:0;
-    filter:drop-shadow(0 4px 10px rgba(0,0,0,0.25));
-    will-change:transform,opacity;
-    transition:opacity .6s ease;
+  @keyframes lockGradient{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
   }
-  #moneyRain span.on{opacity:0.88;}
   @media (prefers-reduced-motion: reduce){
-    #moneyRain span{ transition:none; }
+    #lockOverlay{ animation:none; background-position:0% 50%; }
   }
+  #lockOverlay .modal{
+    max-width:360px;margin:auto;text-align:center;border-radius:24px;position:relative;z-index:2;
+    background:rgba(20,20,30,0.55);
+    backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.18);
+  }
+  #lockOverlay .modal h2,
+  #lockOverlay .modal p{color:#fff;}
+  #lockOverlay .field label{color:rgba(255,255,255,0.75);}
+  #lockOverlay .field input{
+    background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.22);color:#fff;
+  }
+  #lockOverlay .field{text-align:left;}
   #lockError{color:var(--red-deep);font-size:12.5px;margin:-6px 0 10px;display:none;font-weight:600;}
   #syncStatus{
-    position:fixed;top:14px;left:50%;transform:translateX(-50%);
+    position:fixed;top:14px;left:50%;
     font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;z-index:150;
     background:var(--card);color:var(--muted);border:1px solid var(--border);
     backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
-    display:none;align-items:center;gap:6px;
+    display:flex;align-items:center;gap:6px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,-14px);
+    transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.4,.4,1), visibility 0s linear .3s;
+    box-shadow:var(--shadow);
   }
-  #syncStatus.show{display:flex;}
+  #syncStatus.show{
+    opacity:1;visibility:visible;transform:translate(-50%,0);
+    transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.4,.4,1);
+  }
   #syncStatus.err{color:var(--red-deep);}
 </style>
 </head>
 <body class="dark">
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span></div>
 <div class="overlay show" id="lockOverlay">
-  <div id="moneyRain"></div>
   <div class="modal">
-    <h2>ðŸ”’ Buku Hutang</h2>
+    <h2>ðŸ”’ LOGIN</h2>
     <p style="color:var(--muted);font-size:13px;margin:0 0 16px;">Masukkan PIN untuk membuka dan menyinkronkan datamu.</p>
     <div class="field">
       <label>PIN</label>
@@ -370,26 +478,28 @@
 </div>
 <div id="syncStatus"></div>
 <div class="wrap">
-  <header>
+  <header class="reveal" style="animation-delay:.02s">
     <div class="greet">
       <div class="hi">Halo ðŸ‘‹</div>
       <h1>Buku Hutang</h1>
     </div>
-    <button class="avatar-icon" id="themeToggle" aria-label="Ganti mode gelap/terang"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg></button>
-    <button class="avatar-icon" id="logoutBtn" aria-label="Kunci aplikasi" title="Kunci aplikasi" style="margin-left:8px;"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg></button>
+    <div class="header-actions">
+      <button class="avatar-icon" id="themeToggle" aria-label="Ganti mode gelap/terang"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg></button>
+      <button class="avatar-icon" id="logoutBtn" aria-label="Kunci aplikasi" title="Kunci aplikasi"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg></button>
+    </div>
   </header>
 
   <div class="layout">
   <aside class="sidebar">
-  <div class="totals">
+  <div class="totals reveal" style="animation-delay:.06s">
     <div class="total-card owe">
       <div class="top-row">
         <div class="badge" id="badgeOwe"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"></path><path d="M4 6v13a2 2 0 0 0 2 2h14v-6"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path><line x1="14.5" y1="14" x2="17" y2="14"></line></svg></div>
         <div class="trend">Belum lunas</div>
       </div>
       <div class="label">Hutang Saya</div>
-      <div class="amount" id="totalOwe">Rp 1.620.000</div>
-      <div class="count" id="totalOweCount">11 orang</div>
+      <div class="amount" id="totalOwe">Rp 0</div>
+      <div class="count" id="totalOweCount">0 orang</div>
     </div>
     <div class="total-card owed">
       <div class="top-row">
@@ -397,25 +507,34 @@
         <div class="trend">Belum lunas</div>
       </div>
       <div class="label">Piutang Saya</div>
-      <div class="amount" id="totalOwed">Rp 600.000</div>
-      <div class="count" id="totalOwedCount">1 orang</div>
+      <div class="amount" id="totalOwed">Rp 0</div>
+      <div class="count" id="totalOwedCount">0 orang</div>
     </div>
   </div>
 
-  <div class="net-card">
+  <div class="net-card reveal" style="animation-delay:.10s">
     <div class="left">
-      <div class="badge-mini" id="badgeNet"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"></line><path d="M5 8h5"></path><path d="M14 8h5"></path><path d="M3 8l2.5 6a2.5 2.5 0 0 0 5 0L8 8"></path><path d="M16 8l2.5 6a2.5 2.5 0 0 0 5 0L21 8"></path></svg></div>
-      <div class="label">Posisi Bersih</div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 44 44">
+          <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="22" cy="22" r="18"></circle>
+        </svg>
+        <div class="ring-icon" id="badgeNet"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"></line><path d="M5 8h5"></path><path d="M14 8h5"></path><path d="M3 8l2.5 6a2.5 2.5 0 0 0 5 0L8 8"></path><path d="M16 8l2.5 6a2.5 2.5 0 0 0 5 0L21 8"></path></svg></div>
+      </div>
+      <div>
+        <div class="label">Posisi Bersih</div>
+        <div class="amount" id="netAmount">Rp 0</div>
+      </div>
     </div>
-    <div class="amount" id="netAmount">-Rp 1.020.000</div>
   </div>
 
-  <div class="search-wrap">
+  <div class="search-wrap reveal" style="animation-delay:.14s">
     <span class="search-icon" id="searchIcon"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg></span>
     <input class="search with-icon" id="searchInput" placeholder="Cari nama...">
   </div>
 
-  <div class="toolbar" id="tabs">
+  <div class="toolbar reveal" id="tabs" style="animation-delay:.18s">
+    <span class="tab-indicator" id="tabIndicator"></span>
     <button class="tab" data-filter="semua">Semua</button>
     <button class="tab active" data-filter="owe">Hutang Saya</button>
     <button class="tab" data-filter="owed">Piutang Saya</button>
@@ -425,7 +544,7 @@
   </aside>
 
   <main class="main-content">
-  <div class="list-toolbar">
+  <div class="list-toolbar reveal" style="animation-delay:.22s">
     <div class="section-label">Daftar Catatan</div>
     <select class="search sort-select" id="sortSelect">
       <option value="date_desc">Urutkan: Terbaru</option>
@@ -529,79 +648,6 @@ document.getElementById('themeToggle').onclick = ()=>{
   localStorage.setItem(THEME_KEY, next);
 };
 initTheme();
-
-function spawnMoneyRain(){
-  const container = document.getElementById('moneyRain');
-  if(!container) return;
-  const icons = ['ðŸ’µ','ðŸ’°','ðŸ’¸','ðŸª™','ðŸ’´','ðŸ’¶'];
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const count = 18;
-  container.innerHTML = '';
-  const particles = [];
-
-  function randDir(speed){
-    const angle = Math.random() * Math.PI * 2;
-    return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
-  }
-
-  const w0 = container.clientWidth || window.innerWidth || 320;
-  const h0 = container.clientHeight || window.innerHeight || 600;
-
-  for(let i=0;i<count;i++){
-    const el = document.createElement('span');
-    el.textContent = icons[Math.floor(Math.random()*icons.length)];
-    const size = 16 + Math.random()*24;
-    el.style.fontSize = size + 'px';
-    container.appendChild(el);
-
-    const speed = 0.9 + Math.random()*1.8; // px/frame, kira-kira 55-165 px/detik di layar 60fps
-    const dir = randDir(speed);
-    particles.push({
-      el, size, speed,
-      x: Math.random()*w0,
-      y: Math.random()*h0,
-      vx: dir.vx, vy: dir.vy,
-      rot: Math.random()*360,
-      vr: (Math.random()-0.5) * 1.2
-    });
-    el.style.transform = `translate(${particles[i].x}px,${particles[i].y}px)`;
-    requestAnimationFrame(()=> el.classList.add('on'));
-  }
-
-  if(reduceMotion) return; // biarkan diam di posisi awal untuk pengguna yang sensitif gerakan
-
-  function tick(){
-    const lock = document.getElementById('lockOverlay');
-    if(!lock || !lock.classList.contains('show')){
-      requestAnimationFrame(tick);
-      return;
-    }
-    const w = container.clientWidth || window.innerWidth;
-    const h = container.clientHeight || window.innerHeight;
-    particles.forEach(p=>{
-      // sesekali belok arah (memutar vektor kecepatan) biar lintasannya organik & tidak monoton
-      if(Math.random() < 0.02){
-        const turn = (Math.random()-0.5) * 0.7;
-        const c = Math.cos(turn), s = Math.sin(turn);
-        const nvx = p.vx*c - p.vy*s;
-        const nvy = p.vx*s + p.vy*c;
-        p.vx = nvx; p.vy = nvy;
-      }
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
-      // mantul kalau kena tepi
-      if(p.x < -p.size){ p.x = -p.size; p.vx = Math.abs(p.vx); }
-      if(p.x > w){ p.x = w; p.vx = -Math.abs(p.vx); }
-      if(p.y < -p.size){ p.y = -p.size; p.vy = Math.abs(p.vy); }
-      if(p.y > h){ p.y = h; p.vy = -Math.abs(p.vy); }
-      p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.rot}deg)`;
-    });
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
-spawnMoneyRain();
 
 // ================== KONFIGURASI FIREBASE (WAJIB DIISI) ==================
 // Isi dengan config dari Firebase Console kamu: Project settings > Your apps > SDK setup
@@ -726,6 +772,35 @@ function rupiah(n){
   return 'Rp ' + Number(n).toLocaleString('id-ID');
 }
 
+let prevTotals = {owe:0, owed:0, net:0};
+function animateAmount(el, from, to, negative){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefix = (negative ? '-' : '') + 'Rp ';
+  if(reduce || from === to){ el.textContent = prefix + Math.round(to).toLocaleString('id-ID'); return; }
+  const dur = 650;
+  const start = performance.now();
+  function tick(t){
+    const p = Math.min(1, (t-start)/dur);
+    const eased = 1 - Math.pow(1-p, 3);
+    const val = Math.round(from + (to-from)*eased);
+    el.textContent = prefix + val.toLocaleString('id-ID');
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+const RING_CIRC = 2 * Math.PI * 18;
+function updateRing(totalOwe, totalOwed){
+  const ring = document.getElementById('ringProgress');
+  if(!ring) return;
+  const total = totalOwe + totalOwed;
+  const ratio = total > 0 ? (totalOwed / total) : 0;
+  const offset = RING_CIRC - ratio * RING_CIRC;
+  ring.style.strokeDasharray = RING_CIRC.toFixed(1);
+  ring.style.strokeDashoffset = offset.toFixed(1);
+  ring.style.stroke = (totalOwed >= totalOwe) ? 'var(--green)' : 'var(--red)';
+}
+
 function saveEntries(){
   showSyncStatus('Menyimpan...', false);
   db.ref('entries').set(entries).then(()=>{
@@ -748,8 +823,12 @@ function openModal(entry){
   document.getElementById('fNote').value = entry ? (entry.note || '') : '';
   updateSeg();
   overlay.classList.add('show');
+  document.getElementById('addBtn').classList.add('open');
 }
-function closeModal(){ overlay.classList.remove('show'); }
+function closeModal(){
+  overlay.classList.remove('show');
+  document.getElementById('addBtn').classList.remove('open');
+}
 
 function updateSeg(){
   document.getElementById('segOwe').classList.toggle('active', currentType==='owe');
@@ -757,8 +836,26 @@ function updateSeg(){
 }
 document.getElementById('segOwe').onclick = ()=>{ currentType='owe'; updateSeg(); };
 document.getElementById('segOwed').onclick = ()=>{ currentType='owed'; updateSeg(); };
-document.getElementById('addBtn').onclick = ()=> openModal(null);
+document.getElementById('addBtn').onclick = (ev)=>{
+  spawnRipple(ev.currentTarget, ev);
+  openModal(null);
+};
 document.getElementById('cancelBtn').onclick = closeModal;
+
+function spawnRipple(btn, ev){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 1.4;
+  const span = document.createElement('span');
+  span.className = 'ripple';
+  span.style.width = span.style.height = size + 'px';
+  const x = (ev.clientX ?? rect.left + rect.width/2) - rect.left - size/2;
+  const y = (ev.clientY ?? rect.top + rect.height/2) - rect.top - size/2;
+  span.style.left = x + 'px';
+  span.style.top = y + 'px';
+  btn.appendChild(span);
+  span.addEventListener('animationend', ()=> span.remove());
+}
 
 document.getElementById('saveBtn').onclick = ()=>{
   const name = document.getElementById('fName').value.trim();
@@ -795,9 +892,45 @@ const confirmOverlay = document.getElementById('confirmOverlay');
 function togglePaid(id){
   const e = entries.find(x=>x.id===id);
   if(!e) return;
+  const becomingPaid = !e.paid;
   e.paid = !e.paid;
   saveEntries();
   render();
+  if(becomingPaid) celebrateEntry(id);
+}
+
+function celebrateEntry(id){
+  const card = listEl.querySelector(`.entry[data-id="${id}"]`);
+  if(!card) return;
+  card.classList.add('celebrate');
+  setTimeout(()=> card.classList.remove('celebrate'), 650);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  spawnConfetti(card);
+}
+
+function spawnConfetti(card){
+  const rect = card.getBoundingClientRect();
+  const colors = ['#6C5DD3','#00C48C','#FF9F43','#FF6B6B','#3E8BFF'];
+  const originX = rect.left + rect.width/2;
+  const originY = rect.top + 18;
+  const count = 16;
+  for(let i=0;i<count;i++){
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    const angle = (Math.random()*Math.PI) + Math.PI; // burst upward-ish
+    const dist = 60 + Math.random()*70;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist - 20;
+    piece.style.left = originX + 'px';
+    piece.style.top = originY + 'px';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.setProperty('--tx', tx + 'px');
+    piece.style.setProperty('--ty', ty + 'px');
+    piece.style.setProperty('--r', (Math.random()*360) + 'deg');
+    piece.style.animationDelay = (Math.random()*0.08) + 's';
+    document.body.appendChild(piece);
+    piece.addEventListener('animationend', ()=> piece.remove());
+  }
 }
 
 function deleteEntry(id){
@@ -836,14 +969,23 @@ listEl.addEventListener('click', (ev)=>{
   else if(action === 'delete') deleteEntry(id);
 });
 
+const tabIndicator = document.getElementById('tabIndicator');
+function moveTabIndicator(btn){
+  if(!btn || !tabIndicator) return;
+  tabIndicator.style.width = btn.offsetWidth + 'px';
+  tabIndicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+}
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick = ()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
     t.classList.add('active');
+    moveTabIndicator(t);
     filter = t.dataset.filter;
     render();
   };
 });
+window.addEventListener('load', ()=> moveTabIndicator(document.querySelector('.tab.active')));
+window.addEventListener('resize', ()=> moveTabIndicator(document.querySelector('.tab.active')));
 
 document.getElementById('searchInput').oninput = render;
 document.getElementById('sortSelect').onchange = render;
@@ -876,23 +1018,25 @@ function render(){
     if(e.type==='owe'){ totalOwe += e.amount; countOwe++; }
     else { totalOwed += e.amount; countOwed++; }
   });
-  document.getElementById('totalOwe').textContent = rupiah(totalOwe);
-  document.getElementById('totalOwed').textContent = rupiah(totalOwed);
+  animateAmount(document.getElementById('totalOwe'), prevTotals.owe, totalOwe, false);
+  animateAmount(document.getElementById('totalOwed'), prevTotals.owed, totalOwed, false);
   document.getElementById('totalOweCount').textContent = countOwe + (countOwe === 1 ? ' orang' : ' orang');
   document.getElementById('totalOwedCount').textContent = countOwed + (countOwed === 1 ? ' orang' : ' orang');
   const net = totalOwed - totalOwe;
-  document.getElementById('netAmount').textContent = (net>=0?'':'-') + rupiah(Math.abs(net));
+  animateAmount(document.getElementById('netAmount'), Math.abs(prevTotals.net), Math.abs(net), net < 0);
+  updateRing(totalOwe, totalOwed);
+  prevTotals = {owe: totalOwe, owed: totalOwed, net: net};
 
   if(filtered.length===0){
     listEl.innerHTML = `<div class="empty">${ICONS.inbox}Belum ada catatan di sini.<br>Tekan tombol + untuk menambah.</div>`;
     return;
   }
 
-  listEl.innerHTML = filtered.map(e=>{
+  listEl.innerHTML = filtered.map((e,idx)=>{
     const dueText = e.due ? `Jatuh tempo ${formatDate(e.due)}` : '';
     const col = colorFor(e.name);
     return `
-    <div class="entry ${e.paid?'lunas':''}">
+    <div class="entry ${e.paid?'lunas':''}" data-id="${e.id}" style="--i:${idx}">
       ${e.paid ? `<div class="stamp-badge">${ICONS.checkCircle} LUNAS</div>` : ''}
       <div class="entry-top">
         <div class="avatar-circle" style="background:${col}">${initials(e.name)}</div>
