@@ -339,7 +339,7 @@
 <body class="dark">
 <div class="overlay show" id="lockOverlay">
   <div class="modal">
-    <h2>🔒 Buku Hutang</h2>
+    <h2>ðŸ”’ Buku Hutang</h2>
     <p style="color:var(--muted);font-size:13px;margin:0 0 16px;">Masukkan PIN untuk membuka dan menyinkronkan datamu.</p>
     <div class="field">
       <label>PIN</label>
@@ -355,7 +355,7 @@
 <div class="wrap">
   <header>
     <div class="greet">
-      <div class="hi">Halo 👋</div>
+      <div class="hi">Halo ðŸ‘‹</div>
       <h1>Buku Hutang</h1>
     </div>
     <button class="avatar-icon" id="themeToggle" aria-label="Ganti mode gelap/terang"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg></button>
@@ -574,7 +574,20 @@ function doLogin(){
   document.getElementById('pinSubmitBtn').textContent = 'Membuka...';
   auth.signInWithEmailAndPassword(FIREBASE_EMAIL, pin)
     .then(()=>{ document.getElementById('pinInput').value = ''; })
-    .catch(()=>{ lockError('PIN salah, atau user belum dibuat di Firebase. Coba lagi.'); })
+    .catch((err)=>{
+      console.error('Login gagal:', err.code, err.message);
+      const map = {
+        'auth/user-not-found': 'User belum dibuat di Firebase Authentication. Cek langkah "Add user" di Firebase Console.',
+        'auth/wrong-password': 'PIN salah. Coba lagi.',
+        'auth/invalid-credential': 'PIN salah, atau user belum dibuat di Firebase.',
+        'auth/invalid-login-credentials': 'PIN salah, atau user belum dibuat di Firebase.',
+        'auth/unauthorized-domain': 'Domain website ini belum diizinkan di Firebase. Tambahkan di Authentication â†’ Settings â†’ Authorized domains.',
+        'auth/too-many-requests': 'Terlalu banyak percobaan gagal. Tunggu beberapa menit lalu coba lagi.',
+        'auth/network-request-failed': 'Koneksi internet bermasalah. Cek jaringanmu lalu coba lagi.',
+        'auth/operation-not-allowed': 'Sign-in method Email/Password belum diaktifkan di Firebase Console.'
+      };
+      lockError(map[err.code] || ('Gagal login (' + err.code + '). Coba lagi.'));
+    })
     .finally(()=>{ document.getElementById('pinSubmitBtn').textContent = 'Buka'; });
 }
 document.getElementById('pinSubmitBtn').onclick = doLogin;
@@ -586,7 +599,7 @@ function listenEntries(){
   entriesRef.on('value', snap=>{
     entries = snap.val() || [];
     render();
-    showSyncStatus('Tersinkron ✓', false);
+    showSyncStatus('Tersinkron âœ“', false);
   }, err=>{
     console.error('Gagal memuat data', err);
     showSyncStatus('Gagal sinkron: cek koneksi', true);
@@ -626,7 +639,7 @@ function rupiah(n){
 function saveEntries(){
   showSyncStatus('Menyimpan...', false);
   db.ref('entries').set(entries).then(()=>{
-    showSyncStatus('Tersimpan ✓', false);
+    showSyncStatus('Tersimpan âœ“', false);
   }).catch(e=>{
     console.error('Gagal menyimpan', e);
     showSyncStatus('Gagal menyimpan: cek koneksi', true);
