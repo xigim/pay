@@ -223,6 +223,16 @@
     font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;color:var(--text);
     margin:4px 0 12px;
   }
+  .section-label.with-divider{border-top:1px solid var(--border);padding-top:18px;margin-top:22px;}
+  .profile-avatar{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-weight:800;font-size:24px;font-family:'Plus Jakarta Sans',sans-serif;
+    background:linear-gradient(135deg,var(--purple),#8B7CF0);
+  }
+  .field input:disabled{opacity:.6;cursor:not-allowed;}
+  .field-msg{font-size:12.5px;font-weight:600;margin:-6px 0 12px;display:none;}
+  .field-msg.err{color:var(--red-deep);display:block;}
+  .field-msg.ok{color:var(--green);display:block;}
 
   #addBtn{
     position:fixed;bottom:22px;right:22px;width:58px;height:58px;border-radius:18px;
@@ -490,7 +500,7 @@
 
     <!-- Step 1: Daftar / Masuk -->
     <div id="authStep">
-      <h2>Pay the Debt</h2>
+      <h2>Buku Hutang</h2>
       <p class="sub">Masuk atau daftar dengan email untuk mulai mencatat.</p>
       <div class="field">
         <div class="seg" id="authTabs">
@@ -562,6 +572,7 @@
     </div>
     <div class="header-actions">
       <button class="avatar-icon" id="themeToggle" aria-label="Ganti mode gelap/terang"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg></button>
+      <button class="avatar-icon" id="profileBtn" aria-label="Profil saya" title="Profil saya"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c1.4-4 4.4-6 7.5-6s6.1 2 7.5 6"></path></svg></button>
       <button class="avatar-icon" id="logoutBtn" aria-label="Kunci aplikasi" title="Kunci aplikasi"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"></rect><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path></svg></button>
     </div>
   </header>
@@ -687,6 +698,54 @@
   </div>
 </div>
 
+<div class="overlay" id="profileOverlay">
+  <div class="modal">
+    <div class="profile-avatar" id="profileAvatarCircle">?</div>
+    <h2 style="text-align:center;">Profil Saya</h2>
+
+    <div class="field">
+      <label>Nama</label>
+      <input id="profileName" placeholder="Nama kamu">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="profileEmail" disabled>
+    </div>
+    <div class="field">
+      <label>Nomor HP / WhatsApp (opsional)</label>
+      <input id="profilePhone" placeholder="08xxxxxxxxxx" inputmode="tel">
+    </div>
+    <div id="profileSaveMsg" class="field-msg"></div>
+    <div class="modal-actions">
+      <button class="save" id="profileSaveBtn" style="width:100%;">Simpan Profil</button>
+    </div>
+
+    <div class="section-label with-divider">Ubah PIN</div>
+    <div class="field">
+      <label>PIN Lama</label>
+      <input id="oldPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+    </div>
+    <div class="field">
+      <label>PIN Baru</label>
+      <input id="newPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+    </div>
+    <div class="field">
+      <label>Ulangi PIN Baru</label>
+      <input id="newPinConfirmInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+    </div>
+    <div id="changePinMsg" class="field-msg"></div>
+    <div class="modal-actions">
+      <button class="save" id="changePinBtn" style="width:100%;">Ubah PIN</button>
+    </div>
+
+    <div class="section-label with-divider">Akun</div>
+    <div class="modal-actions">
+      <button class="cancel" id="profileCloseBtn" style="flex:1;">Tutup</button>
+      <button class="save" id="profileLogoutBtn" style="flex:1;background:var(--red-deep);">Keluar dari Akun</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const ICONS = {
   sun: '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg>',
@@ -778,6 +837,7 @@ let currentType = 'owe';
 let entriesRef = null;
 let currentUser = null;
 let currentSecurity = null; // {pinHash, salt} milik user yang sedang login
+let currentProfile = null; // {name, phone} milik user yang sedang login
 
 const listEl = document.getElementById('list');
 const overlay = document.getElementById('overlay');
@@ -804,7 +864,6 @@ function randomSalt(){
   crypto.getRandomValues(arr);
   return Array.from(arr).map(b=> b.toString(16).padStart(2,'0')).join('');
 }
-function unlockedKeyFor(uid){ return 'pinUnlocked_' + uid; }
 
 // ================== Step switcher layar login/PIN ==================
 const authStep = document.getElementById('authStep');
@@ -912,7 +971,6 @@ function doPinSetup(){
     return db.ref('users/' + currentUser.uid + '/security').set({ pinHash, salt });
   }).then(()=>{
     currentSecurity = null;
-    sessionStorage.setItem(unlockedKeyFor(currentUser.uid), '1');
     document.getElementById('pinNew').value = '';
     document.getElementById('pinNewConfirm').value = '';
     unlockApp();
@@ -935,7 +993,6 @@ function doPinEnter(){
   btn.textContent = 'Memeriksa...';
   hashPin(pin, currentSecurity.salt).then(hash=>{
     if(hash === currentSecurity.pinHash){
-      sessionStorage.setItem(unlockedKeyFor(currentUser.uid), '1');
       document.getElementById('pinEnter').value = '';
       unlockApp();
     } else {
@@ -953,7 +1010,6 @@ document.getElementById('switchAccountBtn').onclick = ()=>{
 // Tombol gembok di header = kunci ulang aplikasi (butuh PIN lagi), TANPA logout akun.
 document.getElementById('logoutBtn').onclick = ()=>{
   if(!currentUser) return;
-  sessionStorage.removeItem(unlockedKeyFor(currentUser.uid));
   stopListening();
   entries = [];
   db.ref('users/' + currentUser.uid + '/security').once('value').then(snap=>{
@@ -985,20 +1041,37 @@ function stopListening(){
   if(entriesRef){ entriesRef.off(); entriesRef = null; }
 }
 
+// ================== Sapaan header & profil user ==================
+function initialsFor(str){
+  if(!str) return '?';
+  const parts = str.trim().split(/\s+/);
+  return ((parts[0]?.[0]||'') + (parts[1]?.[0]||'')).toUpperCase() || str[0].toUpperCase();
+}
+function updateGreeting(user, profile){
+  const tag = document.getElementById('userEmailTag');
+  if(!user){ tag.textContent = ''; return; }
+  const displayName = (profile && profile.name) ? profile.name : (user.email || '');
+  tag.textContent = displayName ? ('Â· ' + displayName) : '';
+}
+function loadProfile(user){
+  db.ref('users/' + user.uid + '/profile').once('value').then(snap=>{
+    currentProfile = snap.val() || null;
+    updateGreeting(user, currentProfile);
+  }).catch(err=> console.error('Gagal memuat profil', err));
+}
+
 auth.onAuthStateChanged(user=>{
   currentUser = user;
   if(user){
-    document.getElementById('userEmailTag').textContent = user.email ? ('Â· ' + user.email) : '';
+    updateGreeting(user, null);
     db.ref('users/' + user.uid + '/security').once('value').then(snap=>{
       const sec = snap.val();
       if(sec && sec.pinHash){
         currentSecurity = sec;
-        if(sessionStorage.getItem(unlockedKeyFor(user.uid)) === '1'){
-          unlockApp();
-        } else {
-          document.getElementById('pinEnterEmail').textContent = user.email || '';
-          showAuthScreen('enter');
-        }
+        // PIN selalu ditanya ulang setiap kali halaman dimuat/direfresh (email & password TIDAK diminta lagi
+        // karena sesi Firebase-nya sudah otomatis tersimpan oleh browser).
+        document.getElementById('pinEnterEmail').textContent = user.email || '';
+        showAuthScreen('enter');
       } else {
         showAuthScreen('setup');
       }
@@ -1007,14 +1080,110 @@ auth.onAuthStateChanged(user=>{
       showFieldError('authError', 'Gagal terhubung ke server. Cek koneksi internet.');
       showAuthScreen('auth');
     });
+    loadProfile(user);
   } else {
     stopListening();
     entries = [];
     currentSecurity = null;
-    document.getElementById('userEmailTag').textContent = '';
+    currentProfile = null;
+    updateGreeting(null, null);
     showAuthScreen('auth');
   }
 });
+
+// ================== Panel Profil ==================
+const profileOverlay = document.getElementById('profileOverlay');
+
+function showFieldMsg(id, msg, ok){
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'field-msg ' + (ok ? 'ok' : 'err');
+}
+function clearFieldMsg(id){
+  const el = document.getElementById(id);
+  el.textContent = ''; el.className = 'field-msg';
+}
+
+function openProfilePanel(){
+  if(!currentUser) return;
+  clearFieldMsg('profileSaveMsg');
+  clearFieldMsg('changePinMsg');
+  document.getElementById('oldPinInput').value = '';
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('newPinConfirmInput').value = '';
+  document.getElementById('profileEmail').value = currentUser.email || '';
+  document.getElementById('profileName').value = (currentProfile && currentProfile.name) || '';
+  document.getElementById('profilePhone').value = (currentProfile && currentProfile.phone) || '';
+  const nameForAvatar = (currentProfile && currentProfile.name) || currentUser.email || '?';
+  document.getElementById('profileAvatarCircle').textContent = initialsFor(nameForAvatar);
+  profileOverlay.classList.add('show');
+}
+function closeProfilePanel(){ profileOverlay.classList.remove('show'); }
+
+document.getElementById('profileBtn').onclick = openProfilePanel;
+document.getElementById('profileCloseBtn').onclick = closeProfilePanel;
+profileOverlay.addEventListener('click', e=>{ if(e.target === profileOverlay) closeProfilePanel(); });
+
+document.getElementById('profileSaveBtn').onclick = ()=>{
+  if(!currentUser) return;
+  clearFieldMsg('profileSaveMsg');
+  const name = document.getElementById('profileName').value.trim();
+  const phone = document.getElementById('profilePhone').value.trim();
+  if(!name){ showFieldMsg('profileSaveMsg', 'Nama tidak boleh kosong.', false); return; }
+
+  const btn = document.getElementById('profileSaveBtn');
+  btn.textContent = 'Menyimpan...';
+  db.ref('users/' + currentUser.uid + '/profile').set({ name, phone }).then(()=>{
+    currentProfile = { name, phone };
+    updateGreeting(currentUser, currentProfile);
+    document.getElementById('profileAvatarCircle').textContent = initialsFor(name);
+    showFieldMsg('profileSaveMsg', 'Profil tersimpan âœ“', true);
+  }).catch(err=>{
+    console.error('Gagal menyimpan profil', err);
+    showFieldMsg('profileSaveMsg', 'Gagal menyimpan. Cek koneksi internet.', false);
+  }).finally(()=>{ btn.textContent = 'Simpan Profil'; });
+};
+
+document.getElementById('changePinBtn').onclick = ()=>{
+  if(!currentUser) return;
+  clearFieldMsg('changePinMsg');
+  const oldPin = document.getElementById('oldPinInput').value.trim();
+  const newPin = document.getElementById('newPinInput').value.trim();
+  const newPinConfirm = document.getElementById('newPinConfirmInput').value.trim();
+
+  if(!/^\d{6}$/.test(oldPin)){ showFieldMsg('changePinMsg', 'PIN lama harus 6 digit angka.', false); return; }
+  if(!/^\d{6}$/.test(newPin)){ showFieldMsg('changePinMsg', 'PIN baru harus 6 digit angka.', false); return; }
+  if(newPin !== newPinConfirm){ showFieldMsg('changePinMsg', 'Ulangi PIN baru tidak cocok.', false); return; }
+  if(!currentSecurity){ showFieldMsg('changePinMsg', 'Terjadi kesalahan, coba muat ulang halaman.', false); return; }
+
+  const btn = document.getElementById('changePinBtn');
+  btn.textContent = 'Memeriksa...';
+  hashPin(oldPin, currentSecurity.salt).then(hash=>{
+    if(hash !== currentSecurity.pinHash){
+      showFieldMsg('changePinMsg', 'PIN lama salah.', false);
+      return null;
+    }
+    const newSalt = randomSalt();
+    return hashPin(newPin, newSalt).then(newHash=>{
+      return db.ref('users/' + currentUser.uid + '/security').set({ pinHash: newHash, salt: newSalt }).then(()=>{
+        currentSecurity = { pinHash: newHash, salt: newSalt };
+        document.getElementById('oldPinInput').value = '';
+        document.getElementById('newPinInput').value = '';
+        document.getElementById('newPinConfirmInput').value = '';
+        showFieldMsg('changePinMsg', 'PIN berhasil diubah âœ“', true);
+      });
+    });
+  }).catch(err=>{
+    console.error('Gagal mengubah PIN', err);
+    showFieldMsg('changePinMsg', 'Gagal mengubah PIN. Cek koneksi internet.', false);
+  }).finally(()=>{ btn.textContent = 'Ubah PIN'; });
+};
+
+document.getElementById('profileLogoutBtn').onclick = ()=>{
+  if(!confirm('Yakin ingin keluar dari akun ini?')) return;
+  closeProfilePanel();
+  auth.signOut();
+};
 
 const AVATAR_COLORS = ['#6C5DD3','#FF9F43','#00C48C','#FF6B6B','#3E8BFF','#B15DE0','#00B8D9'];
 function colorFor(name){
