@@ -198,7 +198,7 @@
     position:absolute;top:0;left:0;height:34px;border-radius:20px;
     background:linear-gradient(135deg,var(--purple),#8B7CF0);
     box-shadow:0 6px 16px rgba(108,93,211,0.35);
-    transition:transform .32s cubic-bezier(.34,1.2,.4,1), width .32s cubic-bezier(.34,1.2,.4,1);
+    transition:transform .32s cubic-bezier(.34,1.2,.4,1), width .32s cubic-bezier(.34,1.2,.4,1), height .32s cubic-bezier(.34,1.2,.4,1);
     z-index:0;pointer-events:none;
   }
   .tab{
@@ -441,7 +441,6 @@
     background:rgba(255,255,255,0.10);border-color:rgba(255,255,255,0.22);color:#fff;
   }
   #lockOverlay .field{text-align:left;}
-  #lockError{color:var(--red-deep);font-size:12.5px;margin:-6px 0 10px;display:none;font-weight:600;}
   #syncStatus{
     position:fixed;top:14px;left:50%;
     font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;z-index:150;
@@ -458,29 +457,107 @@
     transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.4,.4,1);
   }
   #syncStatus.err{color:var(--red-deep);}
+
+  #lockOverlay .sub{color:rgba(255,255,255,0.7);font-size:13px;margin:0 0 18px;}
+  #lockOverlay .seg button.active.auth{background:var(--purple);color:#fff;border-color:var(--purple);}
+  #lockOverlay .divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:rgba(255,255,255,0.5);font-size:12px;}
+  #lockOverlay .divider::before, #lockOverlay .divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.18);}
+  .google-btn{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:12px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.22);
+    background:rgba(255,255,255,0.92);color:#1E1E2D;font-weight:700;font-size:13.5px;
+    cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .google-btn:active{transform:scale(0.97);}
+  .google-btn svg{width:18px;height:18px;flex-shrink:0;}
+  .link-btn{
+    display:block;width:100%;text-align:center;background:none;border:none;color:rgba(255,255,255,0.75);
+    font-size:12.5px;font-weight:600;cursor:pointer;margin-top:8px;padding:6px;font-family:'Inter',sans-serif;
+    text-decoration:underline;text-underline-offset:2px;
+  }
+  #lockOverlay .lock-error{color:#FFD5D5;font-size:12.5px;margin:-6px 0 10px;display:none;font-weight:600;}
+  #pinNew, #pinNewConfirm, #pinEnter{letter-spacing:6px;font-weight:700;text-align:center;font-size:20px;}
+  #userEmailTag{
+    font-size:11px;color:var(--muted);font-weight:600;max-width:150px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;
+  }
 </style>
 </head>
 <body class="dark">
 <div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="orb o4"></span></div>
 <div class="overlay show" id="lockOverlay">
   <div class="modal">
-    <h2>LOGIN</h2>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 16px;">Hahaa boga hutang :D</p>
-    <div class="field">
-      <label>Masukan Password</label>
-      <input id="pinInput" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+
+    <!-- Step 1: Daftar / Masuk -->
+    <div id="authStep">
+      <h2>Pay the Debt</h2>
+      <p class="sub">Masuk atau daftar dengan email untuk mulai mencatat.</p>
+      <div class="field">
+        <div class="seg" id="authTabs">
+          <button type="button" class="active auth" data-tab="login">Masuk</button>
+          <button type="button" data-tab="register">Daftar</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="authEmail" type="email" placeholder="nama@gmail.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="authPassword" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      </div>
+      <div id="authError" class="lock-error"></div>
+      <div class="modal-actions">
+        <button class="save" id="authSubmitBtn" style="width:100%;">Masuk</button>
+      </div>
+      <button type="button" id="forgotBtn" class="link-btn">Lupa password?</button>
+      <div class="divider"><span>atau</span></div>
+      <button type="button" id="googleBtn" class="google-btn">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 7 29.5 4 24 4c-7.7 0-14.4 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.3 35.2 26.8 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.3 5.3C40.9 36 44 30.9 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+        Lanjutkan dengan Google
+      </button>
     </div>
-    <div id="lockError"></div>
-    <div class="modal-actions">
-      <button class="save" id="pinSubmitBtn" style="width:100%;">Buka</button>
+
+    <!-- Step 2: Buat PIN (setelah akun baru terdeteksi belum punya PIN) -->
+    <div id="pinSetupStep" style="display:none">
+      <h2>Buat PIN</h2>
+      <p class="sub">Buat PIN 6 digit sebagai kunci masuk aplikasi ini berikutnya.</p>
+      <div class="field">
+        <label>PIN Baru</label>
+        <input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+      </div>
+      <div class="field">
+        <label>Ulangi PIN</label>
+        <input id="pinNewConfirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+      </div>
+      <div id="pinSetupError" class="lock-error"></div>
+      <div class="modal-actions">
+        <button class="save" id="pinSetupBtn" style="width:100%;">Simpan PIN</button>
+      </div>
     </div>
+
+    <!-- Step 3: Masukkan PIN (akses rutin) -->
+    <div id="pinEnterStep" style="display:none">
+      <h2>Masukkan PIN</h2>
+      <p class="sub" id="pinEnterEmail"></p>
+      <div class="field">
+        <label>PIN</label>
+        <input id="pinEnter" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢">
+      </div>
+      <div id="pinEnterError" class="lock-error"></div>
+      <div class="modal-actions">
+        <button class="save" id="pinEnterBtn" style="width:100%;">Buka</button>
+      </div>
+      <button type="button" id="switchAccountBtn" class="link-btn">Bukan Anda? Keluar dari akun</button>
+    </div>
+
   </div>
 </div>
 <div id="syncStatus"></div>
 <div class="wrap">
   <header class="reveal" style="animation-delay:.02s">
     <div class="greet">
-      <div class="hi">Halo</div>
+      <div class="hi">Halo <span id="userEmailTag"></span></div>
       <h1>Buku Hutang</h1>
     </div>
     <div class="header-actions">
@@ -660,29 +737,47 @@ const firebaseConfig = {
   messagingSenderId: "1000316740509",
   appId: "1:1000316740509:web:5ec45ee215926a5df08574"
 };
-// Email ini HARUS sama persis dengan email user yang kamu buat di Firebase Authentication.
-// PIN kamu = password dari user tersebut (minimal 6 karakter).
-const FIREBASE_EMAIL = "buku-hutang@app.local";
+// Setiap orang mendaftar/masuk dengan email & password (atau Google) miliknya sendiri.
+// Data setiap akun disimpan terpisah di path users/{uid}/entries, jadi tidak akan tercampur.
+// PENTING: atur Realtime Database Rules di Firebase Console agar tiap user hanya bisa
+// membaca/menulis datanya sendiri, contoh:
+// {
+//   "rules": {
+//     "users": {
+//       "$uid": {
+//         ".read": "$uid === auth.uid",
+//         ".write": "$uid === auth.uid"
+//       }
+//     }
+//   }
+// }
+// Juga aktifkan sign-in method "Email/Password" dan "Google" di
+// Firebase Console > Authentication > Sign-in method.
 // ==========================================================================
 
 if (typeof firebase === 'undefined') {
-  document.getElementById('lockError').innerHTML =
+  document.getElementById('authError').innerHTML =
     'Gagal memuat Firebase SDK.<br>Ini biasanya terjadi kalau file dibuka di dalam preview/sandbox yang tidak punya akses internet keluar.<br>Coba buka file ini langsung lewat GitHub Pages, atau double-click file-nya untuk dibuka di browser biasa.';
-  document.getElementById('lockError').style.display = 'block';
-  document.getElementById('pinSubmitBtn').disabled = true;
-  document.getElementById('pinSubmitBtn').textContent = 'Tidak tersedia';
+  document.getElementById('authError').style.display = 'block';
+  document.getElementById('authSubmitBtn').disabled = true;
+  document.getElementById('authSubmitBtn').textContent = 'Tidak tersedia';
+  document.getElementById('googleBtn').disabled = true;
   throw new Error('Firebase SDK belum dimuat (cek koneksi internet / pemblokir script).');
 }
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 
 let entries = [];
 let filter = 'semua';
 let editingId = null;
 let currentType = 'owe';
 let entriesRef = null;
+let currentUser = null;
+let currentSecurity = null; // {pinHash, salt} milik user yang sedang login
 
 const listEl = document.getElementById('list');
 const overlay = document.getElementById('overlay');
@@ -698,40 +793,185 @@ function showSyncStatus(text, isErr){
   }
 }
 
-function lockError(msg){
-  const err = document.getElementById('lockError');
-  err.textContent = msg;
-  err.style.display = 'block';
+// ================== Util: hash PIN dengan SHA-256 + salt ==================
+async function hashPin(pin, salt){
+  const enc = new TextEncoder().encode(salt + ':' + pin);
+  const digest = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(digest)).map(b=> b.toString(16).padStart(2,'0')).join('');
+}
+function randomSalt(){
+  const arr = new Uint8Array(16);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b=> b.toString(16).padStart(2,'0')).join('');
+}
+function unlockedKeyFor(uid){ return 'pinUnlocked_' + uid; }
+
+// ================== Step switcher layar login/PIN ==================
+const authStep = document.getElementById('authStep');
+const pinSetupStep = document.getElementById('pinSetupStep');
+const pinEnterStep = document.getElementById('pinEnterStep');
+function showAuthScreen(step){
+  authStep.style.display = step === 'auth' ? '' : 'none';
+  pinSetupStep.style.display = step === 'setup' ? '' : 'none';
+  pinEnterStep.style.display = step === 'enter' ? '' : 'none';
+  lockOverlay.classList.add('show');
+}
+function hideAllErrors(){
+  ['authError','pinSetupError','pinEnterError'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.style.display = 'none'; el.textContent = '';
+  });
+}
+function showFieldError(id, msg){
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
 }
 
-function doLogin(){
-  const pin = document.getElementById('pinInput').value;
-  if(!pin || pin.length < 6){ lockError('PIN minimal 6 karakter.'); return; }
-  document.getElementById('pinSubmitBtn').textContent = 'Membuka...';
-  auth.signInWithEmailAndPassword(FIREBASE_EMAIL, pin)
-    .then(()=>{ document.getElementById('pinInput').value = ''; })
-    .catch((err)=>{
-      console.error('Login gagal:', err.code, err.message);
-      const map = {
-        'auth/user-not-found': 'User belum dibuat di Firebase Authentication. Cek langkah "Add user" di Firebase Console.',
-        'auth/wrong-password': 'PIN salah. Coba lagi.',
-        'auth/invalid-credential': 'PIN salah, atau user belum dibuat di Firebase.',
-        'auth/invalid-login-credentials': 'PIN salah, atau user belum dibuat di Firebase.',
-        'auth/unauthorized-domain': 'Domain website ini belum diizinkan di Firebase. Tambahkan di Authentication â†’ Settings â†’ Authorized domains.',
-        'auth/too-many-requests': 'Terlalu banyak percobaan gagal. Tunggu beberapa menit lalu coba lagi.',
-        'auth/network-request-failed': 'Koneksi internet bermasalah. Cek jaringanmu lalu coba lagi.',
-        'auth/operation-not-allowed': 'Sign-in method Email/Password belum diaktifkan di Firebase Console.'
-      };
-      lockError(map[err.code] || ('Gagal login (' + err.code + '). Coba lagi.'));
+// ================== Step 1: Daftar / Masuk ==================
+let authMode = 'login';
+document.querySelectorAll('#authTabs button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('#authTabs button').forEach(b=> b.classList.remove('active'));
+    btn.classList.add('active');
+    authMode = btn.dataset.tab;
+    document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? 'Daftar' : 'Masuk';
+    hideAllErrors();
+  };
+});
+
+const AUTH_ERROR_MAP = {
+  'auth/email-already-in-use': 'Email ini sudah terdaftar. Coba menu "Masuk" saja.',
+  'auth/invalid-email': 'Format email tidak valid.',
+  'auth/weak-password': 'Password minimal 6 karakter.',
+  'auth/user-not-found': 'Email belum terdaftar. Coba menu "Daftar" dulu.',
+  'auth/wrong-password': 'Password salah. Coba lagi.',
+  'auth/invalid-credential': 'Email atau password salah.',
+  'auth/invalid-login-credentials': 'Email atau password salah.',
+  'auth/missing-password': 'Password wajib diisi.',
+  'auth/unauthorized-domain': 'Domain website ini belum diizinkan di Firebase. Tambahkan di Authentication â†’ Settings â†’ Authorized domains.',
+  'auth/too-many-requests': 'Terlalu banyak percobaan gagal. Tunggu beberapa menit lalu coba lagi.',
+  'auth/network-request-failed': 'Koneksi internet bermasalah. Cek jaringanmu lalu coba lagi.',
+  'auth/operation-not-allowed': 'Sign-in method ini belum diaktifkan di Firebase Console.',
+  'auth/popup-closed-by-user': 'Jendela login Google ditutup sebelum selesai.',
+  'auth/cancelled-popup-request': 'Login Google dibatalkan.'
+};
+
+function doAuthSubmit(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  hideAllErrors();
+  if(!email){ showFieldError('authError', 'Email wajib diisi.'); return; }
+  if(!password || password.length < 6){ showFieldError('authError', 'Password minimal 6 karakter.'); return; }
+
+  const btn = document.getElementById('authSubmitBtn');
+  btn.textContent = authMode === 'register' ? 'Mendaftar...' : 'Masuk...';
+  const action = authMode === 'register'
+    ? auth.createUserWithEmailAndPassword(email, password)
+    : auth.signInWithEmailAndPassword(email, password);
+
+  action
+    .then(()=>{ document.getElementById('authPassword').value = ''; })
+    .catch(err=>{
+      console.error('Auth gagal:', err.code, err.message);
+      showFieldError('authError', AUTH_ERROR_MAP[err.code] || ('Gagal (' + err.code + '). Coba lagi.'));
     })
-    .finally(()=>{ document.getElementById('pinSubmitBtn').textContent = 'Buka'; });
+    .finally(()=>{ btn.textContent = authMode === 'register' ? 'Daftar' : 'Masuk'; });
 }
-document.getElementById('pinSubmitBtn').onclick = doLogin;
-document.getElementById('pinInput').addEventListener('keydown', ev=>{ if(ev.key === 'Enter') doLogin(); });
-document.getElementById('logoutBtn').onclick = ()=> auth.signOut();
+document.getElementById('authSubmitBtn').onclick = doAuthSubmit;
+document.getElementById('authPassword').addEventListener('keydown', ev=>{ if(ev.key==='Enter') doAuthSubmit(); });
+
+document.getElementById('googleBtn').onclick = ()=>{
+  hideAllErrors();
+  auth.signInWithPopup(googleProvider).catch(err=>{
+    console.error('Google sign-in gagal:', err.code, err.message);
+    showFieldError('authError', AUTH_ERROR_MAP[err.code] || ('Gagal login Google (' + err.code + ').'));
+  });
+};
+
+document.getElementById('forgotBtn').onclick = ()=>{
+  hideAllErrors();
+  const email = document.getElementById('authEmail').value.trim();
+  if(!email){ showFieldError('authError', 'Isi email dulu, lalu tekan "Lupa password?" lagi.'); return; }
+  auth.sendPasswordResetEmail(email)
+    .then(()=> showSyncStatus('Link reset password dikirim ke email âœ“', false))
+    .catch(err=> showFieldError('authError', AUTH_ERROR_MAP[err.code] || ('Gagal mengirim email (' + err.code + ').')));
+};
+
+// ================== Step 2: Buat PIN (akun baru / belum punya PIN) ==================
+function doPinSetup(){
+  hideAllErrors();
+  const p1 = document.getElementById('pinNew').value.trim();
+  const p2 = document.getElementById('pinNewConfirm').value.trim();
+  if(!/^\d{6}$/.test(p1)){ showFieldError('pinSetupError', 'PIN harus 6 digit angka.'); return; }
+  if(p1 !== p2){ showFieldError('pinSetupError', 'Ulangi PIN tidak cocok.'); return; }
+
+  const btn = document.getElementById('pinSetupBtn');
+  btn.textContent = 'Menyimpan...';
+  const salt = randomSalt();
+  hashPin(p1, salt).then(pinHash=>{
+    return db.ref('users/' + currentUser.uid + '/security').set({ pinHash, salt });
+  }).then(()=>{
+    currentSecurity = null;
+    sessionStorage.setItem(unlockedKeyFor(currentUser.uid), '1');
+    document.getElementById('pinNew').value = '';
+    document.getElementById('pinNewConfirm').value = '';
+    unlockApp();
+  }).catch(err=>{
+    console.error('Gagal menyimpan PIN', err);
+    showFieldError('pinSetupError', 'Gagal menyimpan PIN. Cek koneksi internet.');
+  }).finally(()=>{ btn.textContent = 'Simpan PIN'; });
+}
+document.getElementById('pinSetupBtn').onclick = doPinSetup;
+document.getElementById('pinNewConfirm').addEventListener('keydown', ev=>{ if(ev.key==='Enter') doPinSetup(); });
+
+// ================== Step 3: Masukkan PIN (akses rutin) ==================
+function doPinEnter(){
+  hideAllErrors();
+  const pin = document.getElementById('pinEnter').value.trim();
+  if(!/^\d{6}$/.test(pin)){ showFieldError('pinEnterError', 'PIN harus 6 digit angka.'); return; }
+  if(!currentSecurity){ showFieldError('pinEnterError', 'Terjadi kesalahan, coba muat ulang halaman.'); return; }
+
+  const btn = document.getElementById('pinEnterBtn');
+  btn.textContent = 'Memeriksa...';
+  hashPin(pin, currentSecurity.salt).then(hash=>{
+    if(hash === currentSecurity.pinHash){
+      sessionStorage.setItem(unlockedKeyFor(currentUser.uid), '1');
+      document.getElementById('pinEnter').value = '';
+      unlockApp();
+    } else {
+      showFieldError('pinEnterError', 'PIN salah. Coba lagi.');
+    }
+  }).finally(()=>{ btn.textContent = 'Buka'; });
+}
+document.getElementById('pinEnterBtn').onclick = doPinEnter;
+document.getElementById('pinEnter').addEventListener('keydown', ev=>{ if(ev.key==='Enter') doPinEnter(); });
+document.getElementById('switchAccountBtn').onclick = ()=>{
+  hideAllErrors();
+  auth.signOut();
+};
+
+// Tombol gembok di header = kunci ulang aplikasi (butuh PIN lagi), TANPA logout akun.
+document.getElementById('logoutBtn').onclick = ()=>{
+  if(!currentUser) return;
+  sessionStorage.removeItem(unlockedKeyFor(currentUser.uid));
+  stopListening();
+  entries = [];
+  db.ref('users/' + currentUser.uid + '/security').once('value').then(snap=>{
+    currentSecurity = snap.val();
+    document.getElementById('pinEnterEmail').textContent = currentUser.email || '';
+    showAuthScreen('enter');
+  });
+};
+
+function unlockApp(){
+  lockOverlay.classList.remove('show');
+  hideAllErrors();
+  listenEntries();
+}
 
 function listenEntries(){
-  entriesRef = db.ref('entries');
+  if(!currentUser) return;
+  entriesRef = db.ref('users/' + currentUser.uid + '/entries');
   entriesRef.on('value', snap=>{
     entries = snap.val() || [];
     render();
@@ -746,14 +986,33 @@ function stopListening(){
 }
 
 auth.onAuthStateChanged(user=>{
+  currentUser = user;
   if(user){
-    lockOverlay.classList.remove('show');
-    document.getElementById('lockError').style.display = 'none';
-    listenEntries();
+    document.getElementById('userEmailTag').textContent = user.email ? ('Â· ' + user.email) : '';
+    db.ref('users/' + user.uid + '/security').once('value').then(snap=>{
+      const sec = snap.val();
+      if(sec && sec.pinHash){
+        currentSecurity = sec;
+        if(sessionStorage.getItem(unlockedKeyFor(user.uid)) === '1'){
+          unlockApp();
+        } else {
+          document.getElementById('pinEnterEmail').textContent = user.email || '';
+          showAuthScreen('enter');
+        }
+      } else {
+        showAuthScreen('setup');
+      }
+    }).catch(err=>{
+      console.error('Gagal memeriksa PIN', err);
+      showFieldError('authError', 'Gagal terhubung ke server. Cek koneksi internet.');
+      showAuthScreen('auth');
+    });
   } else {
     stopListening();
     entries = [];
-    lockOverlay.classList.add('show');
+    currentSecurity = null;
+    document.getElementById('userEmailTag').textContent = '';
+    showAuthScreen('auth');
   }
 });
 
@@ -802,8 +1061,9 @@ function updateRing(totalOwe, totalOwed){
 }
 
 function saveEntries(){
+  if(!currentUser) return;
   showSyncStatus('Menyimpan...', false);
-  db.ref('entries').set(entries).then(()=>{
+  db.ref('users/' + currentUser.uid + '/entries').set(entries).then(()=>{
     showSyncStatus('Tersimpan âœ“', false);
   }).catch(e=>{
     console.error('Gagal menyimpan', e);
@@ -973,7 +1233,8 @@ const tabIndicator = document.getElementById('tabIndicator');
 function moveTabIndicator(btn){
   if(!btn || !tabIndicator) return;
   tabIndicator.style.width = btn.offsetWidth + 'px';
-  tabIndicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+  tabIndicator.style.height = btn.offsetHeight + 'px';
+  tabIndicator.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
 }
 document.querySelectorAll('.tab').forEach(t=>{
   t.onclick = ()=>{
@@ -986,6 +1247,9 @@ document.querySelectorAll('.tab').forEach(t=>{
 });
 window.addEventListener('load', ()=> moveTabIndicator(document.querySelector('.tab.active')));
 window.addEventListener('resize', ()=> moveTabIndicator(document.querySelector('.tab.active')));
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=> moveTabIndicator(document.querySelector('.tab.active')));
+}
 
 document.getElementById('searchInput').oninput = render;
 document.getElementById('sortSelect').onchange = render;
